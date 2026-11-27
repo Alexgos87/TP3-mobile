@@ -24,7 +24,7 @@ SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 //capteur temp
 #define DHT_TYPE DHT22
-#define DHT_PIN 16
+#define DHT_PIN 17
 
 //matrice
 #define MATRIX_PIN 27
@@ -51,6 +51,11 @@ Adafruit_PN532 nfc(-1, -1);
 
 Button btnA = {BTN_PIN_A};
 Button btnB = {BTN_PIN_B};
+
+bool isAJustPressed = false;
+bool isBJustPressed = false;
+bool wasAPressedInLoop = false;
+bool wasBPressedInLoop = false;
 
 void setup() {
   Serial.begin(115200);
@@ -81,10 +86,20 @@ void setup() {
   //setup des DEL :
   initDels();
   //etat de depart :
-  initEtat();
+  startStateMachine();
 }
 
 void loop() {
   updateFlash();
-  updateEtat();
+  updateServo();
+
+  bool isAPressed = isButtonPressed(btnA);
+  isAJustPressed = isAPressed && !wasAPressedInLoop;
+  wasAPressedInLoop = isAPressed;
+
+  bool isBPressed = isButtonPressed(btnB);
+  isBJustPressed = isBPressed && !wasBPressedInLoop;
+  wasBPressedInLoop = isBPressed;
+
+  updateStateMachine();
 }

@@ -28,3 +28,13 @@ void afficherUID(uint8_t* uid, uint8_t uidLength) {
   }
   Serial.println();
 }
+
+String uidEnHex(uint8_t* uid, uint8_t uidLength) {
+  String s = "";
+  for (uint8_t i = 0; i < uidLength; i++) {
+    char hex[3];
+    sprintf(hex, "%02X", uid[i]);
+    s += hex;
+  }
+  return s;
+}
