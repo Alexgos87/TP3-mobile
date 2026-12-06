@@ -1,11 +1,18 @@
-// Tabs : https://docs.expo.dev/router/advanced/tabs/
-// Les icônes sont des émojis creer par claude 
+// Tabs  https://docs.expo.dev/router/advanced/tabs/
+// emote par claude
 import { Tabs } from "expo-router";
 import { Text } from "react-native";
+import AppHeader from "@/components/AppHeader";
 
 export default function TabsLayout() {
   return (
-    <Tabs>
+    <Tabs
+      screenOptions={{
+        // header  https://reactnavigation.org/docs/bottom-tab-navigator/#header
+       
+        header: ({ options }) => <AppHeader title={options.title ?? ""} />,
+      }}
+    >
       {/* tabBarIcon  https://reactnavigation.org/docs/bottom-tab-navigator/#tabbaricon */}
       <Tabs.Screen
         name="index"
