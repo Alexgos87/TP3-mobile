@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { View, Text, FlatList, RefreshControl, StyleSheet } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { View, Text, FlatList, RefreshControl, StyleSheet, TouchableOpacity } from "react-native";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getCoffre } from "@/api/coffreApi";
 import { getDernieresMesures } from "@/api/mesureApi";
 import { Coffre } from "@/types/coffre";
@@ -49,6 +49,9 @@ export default function DetailsCoffre() {
   return (
     <FlatList
       style={styles.liste}
+      // contentInsetAdjustmentBehavior  laisse la place à l'en-tête transparent d'iOS
+      // https://reactnative.dev/docs/scrollview#contentinsetadjustmentbehavior-ios
+      contentInsetAdjustmentBehavior="automatic"
       data={mesures}
       keyExtractor={(item) => item.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={charger} />}
@@ -62,6 +65,15 @@ export default function DetailsCoffre() {
               <Text style={styles.info}>
                 Limites : {coffre.tempMin} °C à {coffre.tempMax} °C
               </Text>
+
+              {/* router.push   https://docs.expo.dev/router/navigating-pages/#hrefs-with-dynamic-segments */}
+              <TouchableOpacity
+                style={styles.bouton}
+                onPress={() => router.push({ pathname: "/coffre/modifier/[id]", params: { id: coffre.id } })}
+              >
+                <Text style={styles.boutonTexte}>✏️ Modifier le nom, le code ou les limites</Text>
+              </TouchableOpacity>
+
               <Text style={styles.titre}>20 dernières mesures</Text>
             </>
           )}
@@ -88,6 +100,8 @@ const styles = StyleSheet.create({
   entete: { padding: 16 },
   nom: { fontSize: 22, fontWeight: "bold" },
   info: { color: "#666", marginTop: 4 },
+  bouton: { backgroundColor: "#2f95dc", padding: 10, borderRadius: 6, alignItems: "center", marginTop: 12 },
+  boutonTexte: { color: "#fff", fontWeight: "bold" },
   titre: { fontSize: 16, fontWeight: "bold", marginTop: 16 },
   ligne: {
     flexDirection: "row",

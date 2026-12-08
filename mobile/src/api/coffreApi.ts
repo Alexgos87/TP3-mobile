@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
 import { Coffre } from "@/types/coffre";
 
@@ -50,4 +50,22 @@ export const getCoffre = async (id: string): Promise<Coffre | null> => {
     return null;
   }
   return { id: snap.id, ...snap.data() } as Coffre;
+};
+
+export const modifierCoffre = async (
+  id: string,
+  nom: string,
+  code: string,
+  tempMin: number,
+  tempMax: number
+): Promise<ApiResponse> => {
+  try {
+    // updateDoc 
+    // https://firebase.google.com/docs/firestore/manage-data/add-data?hl=fr#update-data
+    await updateDoc(doc(db, "coffres", id), { nom, code, tempMin, tempMax });
+    return { success: true, error: "" };
+  } catch (e) {
+    console.error(e);
+    return { success: false, error: "Impossible de modifier le coffre. Vérifie ta connexion." };
+  }
 };
