@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { Text, FlatList, RefreshControl, StyleSheet } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { Text, FlatList, RefreshControl, StyleSheet, TouchableOpacity } from "react-native";
+import { router, useFocusEffect } from "expo-router";
 import { getCoffres } from "@/api/coffreApi";
 import CoffreCard from "@/components/CoffreCard";
 import { Coffre } from "@/types/coffre";
@@ -23,7 +23,7 @@ export default function Coffres() {
     }
   };
 
-  // useFocusEffect  recharge chaque fois qu'on revient sur l'onglet
+  // useFocusEffect 
   // https://docs.expo.dev/router/reference/hooks/#usefocuseffect
   useFocusEffect(
     useCallback(() => {
@@ -40,8 +40,16 @@ export default function Coffres() {
       renderItem={({ item }) => <CoffreCard coffre={item} />}
       // RefreshControl  https://reactnative.dev/docs/refreshcontrol
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={charger} />}
-      // ca accpetais pas le nul
-      ListHeaderComponent={erreur !== "" ? <Text style={styles.erreur}>{erreur}</Text> : undefined}
+      ListHeaderComponent={
+        <>
+          {/* router.push  https://docs.expo.dev/versions/latest/sdk/router/#imperativerouter */}
+          <TouchableOpacity style={styles.bouton} onPress={() => router.push("/coffre/nouveau")}>
+            <Text style={styles.boutonTexte}>+ Ajouter un coffre</Text>
+          </TouchableOpacity>
+          {erreur !== "" && <Text style={styles.erreur}>{erreur}</Text>}
+        </>
+      }
+      // ca accepte pas le nul
       ListEmptyComponent={!refreshing ? <Text style={styles.vide}>Aucun coffre enregistré.</Text> : undefined}
     />
   );
@@ -49,6 +57,8 @@ export default function Coffres() {
 
 const styles = StyleSheet.create({
   liste: { flex: 1, backgroundColor: "#f2f2f2" },
+  bouton: { backgroundColor: "#2f95dc", padding: 12, borderRadius: 6, alignItems: "center", margin: 16, marginBottom: 4 },
+  boutonTexte: { color: "#fff", fontWeight: "bold" },
   erreur: { color: "red", textAlign: "center", margin: 16 },
   vide: { textAlign: "center", color: "#666", marginTop: 32 },
 });
