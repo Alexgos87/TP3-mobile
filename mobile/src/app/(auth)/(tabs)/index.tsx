@@ -2,18 +2,38 @@ import { useCallback, useState } from "react";
 import { Text, FlatList, RefreshControl, StyleSheet, TouchableOpacity } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { getCoffres } from "@/api/coffreApi";
+import { estOuvert } from "@/api/evenementApi";
+import { getDernieresMesures } from "@/api/mesureApi";
 import CoffreCard from "@/components/CoffreCard";
 import { Coffre } from "@/types/coffre";
+import { Mesure } from "@/types/mesure";
+
+interface CoffreAvecEtat {
+  coffre: Coffre;
+  ouvert: boolean;
+  derniereMesure: Mesure | null;
+}
 
 export default function Coffres() {
-  const [coffres, setCoffres] = useState<Coffre[]>([]);
+  const [items, setItems] = useState<CoffreAvecEtat[]>([]);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [erreur, setErreur] = useState<string>("");
 
   const charger = async () => {
     setRefreshing(true);
     try {
-      setCoffres(await getCoffres());
+      const coffres = await getCoffres();
+      // Promise.all  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+      const resultats = await Promise.all(
+        coffres.map(async (coffre) => {
+          const [ouvert, mesures] = await Promise.all([
+            estOuvert(coffre.id),
+            getDernieresMesures(coffre.id, 1),
+          ]);
+          return { coffre, ouvert, derniereMesure: mesures.length > 0 ? mesures[0] : null };
+        })
+      );
+      setItems(resultats);
       setErreur("");
     } catch (e) {
       console.error(e);
@@ -35,9 +55,11 @@ export default function Coffres() {
     // FlatList  https://reactnative.dev/docs/flatlist
     <FlatList
       style={styles.liste}
-      data={coffres}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <CoffreCard coffre={item} />}
+      data={items}
+      keyExtractor={(item) => item.coffre.id}
+      renderItem={({ item }) => (
+        <CoffreCard coffre={item.coffre} ouvert={item.ouvert} derniereMesure={item.derniereMesure} />
+      )}
       // RefreshControl  https://reactnative.dev/docs/refreshcontrol
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={charger} />}
       ListHeaderComponent={
