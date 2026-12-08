@@ -42,3 +42,12 @@ export const creerCoffre = async (
     return { success: false, error: "Impossible d'enregistrer le coffre. Vérifie ta connexion." };
   }
 };
+
+export const getCoffre = async (id: string): Promise<Coffre | null> => {
+  // getDoc  https://firebase.google.com/docs/firestore/query-data/get-data?hl=fr#get_a_document
+  const snap = await getDoc(doc(db, "coffres", id));
+  if (!snap.exists()) {
+    return null;
+  }
+  return { id: snap.id, ...snap.data() } as Coffre;
+};

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Coffre } from "@/types/coffre";
 import { Mesure } from "@/types/mesure";
 import { formatDate } from "@/utils/formatDate";
@@ -7,16 +7,18 @@ type CoffreCardProps = {
   coffre: Coffre;
   ouvert: boolean;
   derniereMesure: Mesure | null;
+  onPress: () => void;
 };
 
-export default function CoffreCard({ coffre, ouvert, derniereMesure }: CoffreCardProps) {
+export default function CoffreCard({ coffre, ouvert, derniereMesure, onPress }: CoffreCardProps) {
   const horsLimites =
     derniereMesure !== null &&
     (derniereMesure.temperature < coffre.tempMin || derniereMesure.temperature > coffre.tempMax);
 
-    // toute claude pour le css et les emoji
+  // toute claude pour le css et les emoji
   return (
-    <View style={styles.card}>
+    // TouchableOpacity pour rendre la carte cliquable  https://reactnative.dev/docs/touchableopacity
+    <TouchableOpacity style={styles.card} onPress={onPress}>
       <View style={styles.ligne}>
         <Text style={styles.nom}>{coffre.nom}</Text>
         <Text style={[styles.etat, ouvert ? styles.ouvert : styles.ferme]}>
@@ -34,7 +36,7 @@ export default function CoffreCard({ coffre, ouvert, derniereMesure }: CoffreCar
           {horsLimites ? "  ⚠️ hors limites" : ""}
         </Text>
       )}
-    </View>
+    </TouchableOpacity>
   );
 }
 

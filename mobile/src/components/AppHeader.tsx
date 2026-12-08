@@ -34,7 +34,12 @@ export default function AppHeader({ title }: AppHeaderProps) {
       <Text style={styles.title}>{title}</Text>
 
       <TouchableOpacity onPress={() => setMenuVisible(true)}>
-        <Image source={{ uri: avatar }} style={styles.avatar} />
+        {/* Cercle gris tant que l'avatar n'est pas chargé evite un avertissement ( demnander a claude) */}
+        {avatar !== "" ? (
+          <Image source={{ uri: avatar }} style={styles.avatar} />
+        ) : (
+          <View style={styles.avatar} />
+        )}
       </TouchableOpacity>
 
       <Modal visible={menuVisible} transparent onRequestClose={() => setMenuVisible(false)}>

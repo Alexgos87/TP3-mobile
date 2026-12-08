@@ -3,10 +3,12 @@ import { Stack } from "expo-router";
 
 export default function AuthLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+        // headerBackTitle  https://reactnavigation.org/docs/native-stack-navigator/#headerbacktitle
+    <Stack screenOptions={{ headerShown: false, headerBackTitle: "Retour" }}>
       <Stack.Screen name="(tabs)" />
       {/* Stack.Screen options  https://docs.expo.dev/router/advanced/stack/#configuring-header-bar */}
       <Stack.Screen name="coffre/nouveau" options={{ headerShown: true, title: "Nouveau coffre" }} />
+      <Stack.Screen name="coffre/[id]" options={{ headerShown: true, title: "Détails du coffre" }} />
     </Stack>
   );
 }

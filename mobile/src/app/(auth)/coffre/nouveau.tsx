@@ -63,7 +63,13 @@ export default function NouveauCoffre() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        // pour IOS car mon cell prend de la place en haut
+    // https://reactnative.dev/docs/scrollview#contentinsetadjustmentbehavior-ios
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <TextInput
         style={styles.input}
         placeholder="Identifiant du coffre (ex. affiché sur le coffre)"

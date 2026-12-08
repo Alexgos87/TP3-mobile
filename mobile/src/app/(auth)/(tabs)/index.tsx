@@ -57,8 +57,15 @@ export default function Coffres() {
       style={styles.liste}
       data={items}
       keyExtractor={(item) => item.coffre.id}
+      // toucher une carte ouvre la page de détails du coffre
+      // router.push avec un paramètre  https://docs.expo.dev/router/navigating-pages/#hrefs-with-dynamic-segments
       renderItem={({ item }) => (
-        <CoffreCard coffre={item.coffre} ouvert={item.ouvert} derniereMesure={item.derniereMesure} />
+        <CoffreCard
+          coffre={item.coffre}
+          ouvert={item.ouvert}
+          derniereMesure={item.derniereMesure}
+          onPress={() => router.push({ pathname: "/coffre/[id]", params: { id: item.coffre.id } })}
+        />
       )}
       // RefreshControl  https://reactnative.dev/docs/refreshcontrol
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={charger} />}
