@@ -83,7 +83,12 @@ export default function Badges() {
       <Text style={styles.titre}>🪪 Badges enregistrés ({badges.length})</Text>
       {badges.length === 0 && <Text style={styles.vide}>Aucun badge enregistré.</Text>}
       {badges.map((b) => (
-        <BadgeCard key={b.uid} badge={b} nomsCoffres={nomsCoffres} />
+        <BadgeCard
+          key={b.uid}
+          badge={b}
+          nomsCoffres={nomsCoffres}
+          onPress={() => router.push({ pathname: "/badge/[uid]", params: { uid: b.uid } })}
+        />
       ))}
     </ScrollView>
   );

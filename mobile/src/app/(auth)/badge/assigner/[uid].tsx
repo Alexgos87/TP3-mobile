@@ -51,7 +51,6 @@ export default function AssignerBadge() {
       }
     }
 
-    // Au moins un coffre (énoncé 5.3, démo étape 7)
     if (coffresCoches.length === 0) {
       setErreur("Coche au moins un coffre auquel ce badge aura accès");
       return;
@@ -59,7 +58,6 @@ export default function AssignerBadge() {
 
     creerBadge(uid, nom.trim(), coffresCoches).then((result) => {
       if (result.success) {
-        // Retour à l'onglet Badges, qui se recharge grâce à useFocusEffect
         router.back();
       } else {
         setErreur(result.error);

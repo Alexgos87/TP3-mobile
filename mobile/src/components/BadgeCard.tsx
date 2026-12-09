@@ -1,14 +1,16 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native"; 
 import { Badge } from "@/types/badge";
 
 type BadgeCardProps = {
   badge: Badge;
-  nomsCoffres: Record<string, string>; // id du coffre → nom
+  nomsCoffres: Record<string, string>; 
+  onPress: () => void;
 };
 
-export default function BadgeCard({ badge, nomsCoffres }: BadgeCardProps) {
+// fait par claude pour montrer les badges
+export default function BadgeCard({ badge, nomsCoffres, onPress }: BadgeCardProps) {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onPress}>
       <View style={styles.ligne}>
         <Text style={styles.nom}>{badge.nom}</Text>
         <Text style={[styles.etat, badge.actif ? styles.actif : styles.inactif]}>
@@ -17,7 +19,6 @@ export default function BadgeCard({ badge, nomsCoffres }: BadgeCardProps) {
       </View>
       <Text style={styles.uid}>UID : {badge.uid}</Text>
 
-      {/* Un Text par coffre autorisé : son nom, ou son id s'il n'existe plus */}
       {badge.coffres.length === 0 ? (
         <Text style={styles.coffres}>Aucun coffre</Text>
       ) : (
@@ -27,7 +28,7 @@ export default function BadgeCard({ badge, nomsCoffres }: BadgeCardProps) {
           </Text>
         ))
       )}
-    </View>
+    </TouchableOpacity>
   );
 }
 

@@ -11,6 +11,7 @@ export default function AuthLayout() {
       <Stack.Screen name="coffre/[id]" options={{ headerShown: true, title: "Détails du coffre" }} />
       <Stack.Screen name="coffre/modifier/[id]" options={{ headerShown: true, title: "Modifier le coffre" }} />
       <Stack.Screen name="badge/assigner/[uid]" options={{ headerShown: true, title: "Assigner un badge" }} />
+      <Stack.Screen name="badge/[uid]" options={{ headerShown: true, title: "Modifier le badge" }} />
     </Stack>
   );
 }

@@ -1,5 +1,6 @@
 // Page d'inscription reprise du TP1
-// mots de passe masqués, liens de la doc mis à jour pour le SDK 58, correction « Choisis un avatar ».
+// mots de passe masqués liens de la doc mis à jour pour le SDK 58 correction Choisis un avatar 
+// claude a juste adapter 
 import { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, ScrollView } from "react-native";
 import { router } from "expo-router";
