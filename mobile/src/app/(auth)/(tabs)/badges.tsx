@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, StyleSheet } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { View, Text, ScrollView, RefreshControl, StyleSheet, TouchableOpacity } from "react-native";
+import { router, useFocusEffect } from "expo-router"; 
 import { getBadges } from "@/api/badgeApi";
 import { getBadgesInconnus } from "@/api/evenementApi";
 import { getNomsCoffres } from "@/api/coffreApi";
@@ -55,7 +55,7 @@ export default function Badges() {
   );
 
   return (
-    // NOUVEAU : ScrollView  https://reactnative.dev/docs/scrollview
+    //  ScrollView  https://reactnative.dev/docs/scrollview
     // RefreshControl  https://reactnative.dev/docs/refreshcontrol
     <ScrollView
       style={styles.page}
@@ -70,6 +70,13 @@ export default function Badges() {
         <View key={i.uid} style={styles.inconnu}>
           <Text style={styles.uid}>{i.uid}</Text>
           <Text style={styles.date}>Dernière tentative : {formatDate(i.derniereTentative)}</Text>
+          {/* router.push   https://docs.expo.dev/router/navigating-pages/#hrefs-with-dynamic-segments */}
+          <TouchableOpacity
+            style={styles.bouton}
+            onPress={() => router.push({ pathname: "/badge/assigner/[uid]", params: { uid: i.uid } })}
+          >
+            <Text style={styles.boutonTexte}>Assigner ce badge</Text>
+          </TouchableOpacity>
         </View>
       ))}
 
@@ -97,6 +104,8 @@ const styles = StyleSheet.create({
   },
   uid: { fontSize: 16, fontWeight: "bold" },
   date: { color: "#666", marginTop: 2 },
+  bouton: { backgroundColor: "#2f95dc", padding: 8, borderRadius: 6, alignItems: "center", marginTop: 8 }, 
+  boutonTexte: { color: "#fff", fontWeight: "bold" }, 
   erreur: { color: "red", textAlign: "center", margin: 16 },
   vide: { color: "#666", marginHorizontal: 16, marginTop: 8 },
 });
