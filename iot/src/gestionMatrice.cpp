@@ -5,13 +5,9 @@ int nbFlash = 0;
 bool isOn = false;
 unsigned long lastTime = 0;
 
-void flashMatrix(uint16_t c, bool forever) {
+void flashMatrix(uint16_t c) {
   flashColor = c;
-  if (forever) {
-    nbFlash = -1;
-  } else {
-    nbFlash = 3;
-  }
+  nbFlash = 3;
   isOn = false;
 }
 
@@ -25,7 +21,7 @@ void updateFlash() {
   } else {
     fillMatrix(0);
   }
-  if (!isOn && nbFlash > 0) nbFlash--;
+  if (!isOn) nbFlash--;
 }
 
 void fillMatrix(uint16_t c) {
