@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { router } from "expo-router";
 import { creerCoffre } from "@/api/coffreApi";
-
+import { validerCoffre } from "@/utils/validerCoffre"; 
 export default function NouveauCoffre() {
   const [id, setId] = useState<string>("");
   const [nom, setNom] = useState<string>("");
@@ -15,8 +15,8 @@ export default function NouveauCoffre() {
 
   const handleAjouter = () => {
     const idPropre = id.trim();
-    const nomPropre = nom.trim();
 
+    // L'id est vérifié seulement ici (il ne se modifie pas)
     if (idPropre === "") {
       setErreur("Entre l'identifiant du coffre (affiché par le coffre)");
       return;
@@ -26,33 +26,14 @@ export default function NouveauCoffre() {
       setErreur("L'identifiant ne peut pas contenir de « / »");
       return;
     }
-    if (nomPropre === "") {
-      setErreur("Le nom est obligatoire");
-      return;
-    }
-    // https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Regular_expressions
-    if (!/^\d{4}$/.test(code)) {
-      setErreur("Le code doit contenir exactement 4 chiffres");
+
+    const validation = validerCoffre(nom, code, tempMin, tempMax);
+    if (validation.erreur !== "") {
+      setErreur(validation.erreur);
       return;
     }
 
-    // On accepte la virgule (15,5) en la remplaçant par un point
-    const min = Number(tempMin.replace(",", "."));
-    const max = Number(tempMax.replace(",", "."));
-    if (tempMin.trim() === "" || isNaN(min)) {
-      setErreur("La température minimale doit être un nombre");
-      return;
-    }
-    if (tempMax.trim() === "" || isNaN(max)) {
-      setErreur("La température maximale doit être un nombre");
-      return;
-    }
-    if (min >= max) {
-      setErreur("La température minimale doit être plus petite que la maximale");
-      return;
-    }
-
-    creerCoffre(idPropre, nomPropre, code, min, max).then((result) => {
+    creerCoffre(idPropre, nom.trim(), code, validation.min, validation.max).then((result) => {
       if (result.success) {
         // Retour à la liste, qui se recharge grâce à useFocusEffect
         router.back();
@@ -63,7 +44,7 @@ export default function NouveauCoffre() {
   };
 
   return (
-        // pour IOS car mon cell prend de la place en haut
+    // pour IOS car mon cell prend de la place en haut
     // https://reactnative.dev/docs/scrollview#contentinsetadjustmentbehavior-ios
     <ScrollView
       contentContainerStyle={styles.container}

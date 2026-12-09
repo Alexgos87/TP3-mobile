@@ -20,7 +20,8 @@ export default function DetailsCoffre() {
   const charger = async () => {
     setRefreshing(true);
     try {
-      const [c, m] = await Promise.all([getCoffre(id), getDernieresMesures(id, 20)]);
+      const c = await getCoffre(id);
+      const m = await getDernieresMesures(id, 20);
       if (c === null) {
         setErreur("Ce coffre n'existe pas.");
       } else {

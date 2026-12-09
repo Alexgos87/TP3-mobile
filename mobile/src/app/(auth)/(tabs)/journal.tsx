@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Text, FlatList, RefreshControl, StyleSheet } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { getEvenements } from "@/api/evenementApi";
-import { getCoffres } from "@/api/coffreApi";
+import { getNomsCoffres } from "@/api/coffreApi"; 
 import { getBadges } from "@/api/badgeApi";
 import EvenementRow from "@/components/EvenementRow";
 import FiltreChips from "@/components/FiltreChips"; 
@@ -11,7 +11,7 @@ import { Evenement } from "@/types/evenement";
 
 export default function Journal() {
   const [evenements, setEvenements] = useState<Evenement[]>([]);
-  // Record pour afficher nom et non les id https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
+  // Record  https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
   const [nomsCoffres, setNomsCoffres] = useState<Record<string, string>>({});
   const [nomsBadges, setNomsBadges] = useState<Record<string, string>>({});
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -19,21 +19,17 @@ export default function Journal() {
   const [filtreCoffre, setFiltreCoffre] = useState<string>("");
   const [filtreType, setFiltreType] = useState<string>("");
 
-  // reutiliser les code d'index 
   const charger = async () => {
     setRefreshing(true);
     try {
-      // Promise.all  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
-      const [evts, coffres, badges] = await Promise.all([
-        getEvenements(50, filtreCoffre, filtreType), 
-        getCoffres(),
-        getBadges(),
-      ]);
+      const evts = await getEvenements(50, filtreCoffre, filtreType);
+      const coffresParId = await getNomsCoffres();
+      const badges = await getBadges();
 
-      const coffresParId: Record<string, string> = {};
-      coffres.forEach((c) => (coffresParId[c.id] = c.nom));
       const badgesParUid: Record<string, string> = {};
-      badges.forEach((b) => (badgesParUid[b.uid] = b.nom));
+      for (let i = 0; i < badges.length; i++) {
+        badgesParUid[badges[i].uid] = badges[i].nom;
+      }
 
       setEvenements(evts);
       setNomsCoffres(coffresParId);
