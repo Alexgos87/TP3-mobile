@@ -70,6 +70,7 @@ void startStateMachine() {
 }
 
 void changeState(State newState) {
+  Serial.printf("Etat : %d -> %d\n", currentState, newState);
   currentState = newState;
   enterState(currentState);
 }
@@ -99,13 +100,17 @@ void updateStateMachine() {
       if (!lireTag(uid, &uidLength)) break;
 
       badgeCourant = uidEnHex(uid, uidLength);
+      Serial.println("Badge lu : " + badgeCourant);
+
       BadgeStatut statut = verifierBadge(badgeCourant);
+      Serial.printf("Statut badge : %d (0=OK, 1=INCONNU, 2=REFUSE)\n", statut);
 
       if (statut == BADGE_OK) {
         changeState(BADGE_ACCEPTE);
       } else if (statut == BADGE_INCONNU) {
         changeState(BADGE_REFUSE);
         logEvent("BADGE_INCONNU", badgeCourant.c_str());
+        ajouterBadge(badgeCourant);
       } else {
         changeState(BADGE_REFUSE);
         logEvent("BADGE_REFUSE", badgeCourant.c_str());

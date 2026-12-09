@@ -141,3 +141,24 @@ void logMesure(float temperature) {
     Serial.println("Firestore error: " + fbdo.errorReason());
   }
 }
+
+void ajouterBadge(const String& uid) {
+  if (!Firebase.ready()) {
+    Serial.println("Firebase not ready");
+    return;
+  }
+
+  FirebaseJson vide;
+  FirebaseJson content;
+  content.set("fields/nom/stringValue", "");
+  content.set("fields/actif/booleanValue", false);
+  content.set("fields/coffres/arrayValue", vide);
+
+  String documentPath = "badges/" + uid;
+
+  if (Firebase.Firestore.createDocument(&fbdo, PROJECT_ID, "", documentPath.c_str(), content.raw())) {
+    Serial.println("Badge ajoute : " + documentPath);
+  } else {
+    Serial.println("Firestore error: " + fbdo.errorReason());
+  }
+}

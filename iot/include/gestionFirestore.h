@@ -16,3 +16,4 @@ bool chargerCoffre();
 BadgeStatut verifierBadge(const String& uid);
 void logEvent(const char* type, const char* badge = nullptr);
 void logMesure(float temperature);
+void ajouterBadge(const String& uid);
