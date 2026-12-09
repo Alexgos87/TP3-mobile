@@ -104,7 +104,6 @@ void updateStateMachine() {
       } else if (statut == BADGE_INCONNU) {
         changeState(BADGE_REFUSE);
         logEvent("BADGE_INCONNU", badgeCourant.c_str());
-        ajouterBadge(badgeCourant);
       } else {
         changeState(BADGE_REFUSE);
         logEvent("BADGE_REFUSE", badgeCourant.c_str());
