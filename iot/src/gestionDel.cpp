@@ -16,7 +16,6 @@ void initDels() {
   setDels(false, false, false);
 }
 
-// LED 2 follows the safe state when it is not blinking
 void setDels(bool del1, bool del2, bool del3) {
   digitalWrite(DEL1_PIN, del1);
   digitalWrite(DEL3_PIN, del3);

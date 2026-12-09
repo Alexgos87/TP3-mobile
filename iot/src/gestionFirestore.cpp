@@ -1,3 +1,4 @@
+#include <Arduino.h>
 #include <WiFi.h>
 #include <Firebase_ESP_Client.h>
 #include "addons/TokenHelper.h"
@@ -8,24 +9,43 @@
 FirebaseAuth auth;
 FirebaseConfig config;
 FirebaseData fbdo;
+FirebaseData fbdoTask;
 
 String coffreCode = "";
 float tempMin = 0;
 float tempMax = 100;
 bool isSafeLoaded = false;
 
+struct Envoi {
+  char type[24];
+  char badge[24];
+  char date[25];
+  float temperature;
+};
+
+QueueHandle_t fileEnvois;
+
+void tacheEnvoi(void* parametre);
+
 void setupFirestore() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  unsigned long lastPrint = millis();
   while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
+    if (millis() - lastPrint >= 500) {
+      lastPrint = millis();
+      Serial.print(".");
+    }
+    yield();
   }
   Serial.println("WiFi connected");
 
   configTime(0, 0, "pool.ntp.org");
   while (time(nullptr) < 1700000000) {
-    delay(500);
-    Serial.print("*");
+    if (millis() - lastPrint >= 500) {
+      lastPrint = millis();
+      Serial.print("*");
+    }
+    yield();
   }
   Serial.println("Time OK");
 
@@ -38,9 +58,13 @@ void setupFirestore() {
   }
   Firebase.begin(&config, &auth);
   Firebase.reconnectWiFi(true);
+
+  // aide de Claude pour trouver la doc et comprendre : https://www.freertos.org/Documentation/02-Kernel/04-API-references/06-Queues/00-QueueManagement
+  fileEnvois = xQueueCreate(20, sizeof(Envoi));
+  // aide de Claude pour trouver la doc et comprendre : https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html
+  xTaskCreatePinnedToCore(tacheEnvoi, "envoi", 16 * 1024, nullptr, 1, nullptr, 0);
 }
 
-// un number peut arriver en integerValue ou en doubleValue selon l'app
 float lireNombre(FirebaseJson& json, const String& champ, float defaut) {
   FirebaseJsonData data;
   if (json.get(data, "fields/" + champ + "/doubleValue")) return data.to<float>();
@@ -72,7 +96,6 @@ bool chargerCoffre() {
   tempMax = lireNombre(json, "tempMax", tempMax);
 
   isSafeLoaded = true;
-  // never print the code (requirement 4.9)
   Serial.printf("Safe loaded: min=%.1f max=%.1f\n", tempMin, tempMax);
   return true;
 }
@@ -97,51 +120,54 @@ BadgeStatut verifierBadge(const String& uid) {
 }
 
 void logEvent(const char* type, const char* badge) {
-  if (!Firebase.ready()) {
-    Serial.println("Firebase not ready");
-    return;
-  }
-
-  char date[25];
-  dateMaintenant(date, sizeof(date));
-
-  FirebaseJson content;
-  content.set("fields/type/stringValue", type);
-  content.set("fields/coffre/stringValue", COFFRE_ID);
-  if (badge != nullptr) {
-    content.set("fields/badge/stringValue", badge);
-  }
-  content.set("fields/horodatage/timestampValue", date);
-
-  String documentPath = "evenements/" + nouvelId();
-
-  if (Firebase.Firestore.createDocument(&fbdo, PROJECT_ID, "", documentPath.c_str(), content.raw())) {
-    Serial.println("Event saved: " + documentPath);
-  } else {
-    Serial.println("Firestore error: " + fbdo.errorReason());
-  }
+  Envoi envoi = {};
+  strlcpy(envoi.type, type, sizeof(envoi.type));
+  if (badge != nullptr) strlcpy(envoi.badge, badge, sizeof(envoi.badge));
+  dateMaintenant(envoi.date, sizeof(envoi.date));
+  // aide de Claude pour trouver la doc et comprendre : https://www.freertos.org/Documentation/02-Kernel/04-API-references/06-Queues/00-QueueManagement
+  xQueueSend(fileEnvois, &envoi, 0);
 }
 
+
 void logMesure(float temperature) {
-  if (!Firebase.ready()) {
-    Serial.println("Firebase not ready");
-    return;
-  }
+  Envoi envoi = {};
+  envoi.temperature = temperature;
+  dateMaintenant(envoi.date, sizeof(envoi.date));
+  // aide de Claude pour trouver la doc et comprendre : https://www.freertos.org/Documentation/02-Kernel/04-API-references/06-Queues/00-QueueManagement
+  xQueueSend(fileEnvois, &envoi, 0);
+}
 
-  char date[25];
-  dateMaintenant(date, sizeof(date));
+void tacheEnvoi(void* parametre) {
+  Envoi envoi;
 
-  FirebaseJson content;
-  content.set("fields/coffre/stringValue", COFFRE_ID);
-  content.set("fields/temperature/doubleValue", temperature);
-  content.set("fields/horodatage/timestampValue", date);
+  while (true) {
+    // aide de Claude pour trouver la doc et comprendre : https://www.freertos.org/Documentation/02-Kernel/04-API-references/06-Queues/00-QueueManagement
+    xQueueReceive(fileEnvois, &envoi, portMAX_DELAY);
+    Firebase.ready();
 
-  String documentPath = "mesures/" + nouvelId();
+    FirebaseJson content;
+    String documentPath;
 
-  if (Firebase.Firestore.createDocument(&fbdo, PROJECT_ID, "", documentPath.c_str(), content.raw())) {
-    Serial.println("Mesure saved: " + documentPath);
-  } else {
-    Serial.println("Firestore error: " + fbdo.errorReason());
+    if (envoi.type[0] != '\0') {
+      content.set("fields/type/stringValue", envoi.type);
+      content.set("fields/coffre/stringValue", COFFRE_ID);
+      if (envoi.badge[0] != '\0') {
+        content.set("fields/badge/stringValue", envoi.badge);
+      }
+      content.set("fields/horodatage/timestampValue", envoi.date);
+      documentPath = "evenements/" + nouvelId();
+    } else {
+      content.set("fields/coffre/stringValue", COFFRE_ID);
+      content.set("fields/temperature/doubleValue", envoi.temperature);
+      content.set("fields/horodatage/timestampValue", envoi.date);
+      documentPath = "mesures/" + nouvelId();
+    }
+
+    if (Firebase.Firestore.createDocument(&fbdoTask, PROJECT_ID, "", documentPath.c_str(), content.raw())) {
+      Serial.println("Saved: " + documentPath);
+    } else {
+      Serial.println("Firestore error: " + fbdoTask.errorReason());
+    }
   }
 }
 

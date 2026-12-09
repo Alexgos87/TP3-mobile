@@ -98,6 +98,8 @@ void updateStateMachine() {
       Serial.printf("Statut badge : %d (0=OK, 1=INCONNU, 2=REFUSE)\n", statut);
 
       if (statut == BADGE_OK) {
+        // re-read the safe so a code changed in the app is used right away
+        chargerCoffre();
         changeState(BADGE_ACCEPTE);
       } else if (statut == BADGE_INCONNU) {
         changeState(BADGE_REFUSE);
