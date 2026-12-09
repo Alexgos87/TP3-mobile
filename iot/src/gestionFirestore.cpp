@@ -103,7 +103,10 @@ bool chargerCoffre() {
 BadgeStatut verifierBadge(const String& uid) {
   String path = "badges/" + uid;
   if (!Firebase.Firestore.getDocument(&fbdo, PROJECT_ID, "", path.c_str(), "")) {
-    return BADGE_INCONNU;
+    // aide de Claude : 404 = le badge n'existe pas ; autre erreur = probleme reseau
+    if (fbdo.httpCode() == 404) return BADGE_INCONNU;
+    Serial.println("Erreur lecture badge : " + fbdo.errorReason());
+    return BADGE_INACTIF_OU_REFUSE;
   }
 
   FirebaseJson json;

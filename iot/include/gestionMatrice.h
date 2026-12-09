@@ -4,7 +4,7 @@
 
 extern Adafruit_NeoMatrix matrix;
 
-void flashMatrix(uint16_t c, bool forever = false);
+void flashMatrix(uint16_t c);
 void updateFlash();
 void fillMatrix(uint16_t c);
 bool isFlashing();
