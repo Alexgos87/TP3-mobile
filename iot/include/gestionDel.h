@@ -7,3 +7,7 @@
 
 void initDels();
 void setDels(bool del1, bool del2, bool del3);
+void setLed2Alert(bool alert);
+void startLed2Motion();
+bool isLed2Blinking();
+void updateLeds();

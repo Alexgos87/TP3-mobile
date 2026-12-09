@@ -6,21 +6,20 @@
 #include "gestionDel.h"
 #include "gestionFirestore.h"
 
-const unsigned long DELAI_RELECTURE = 5000;
 const unsigned long DELAI_INACTIVITE = 5000;
 
 const uint8_t TIRETS[] = { SEG_G, SEG_G, SEG_G, SEG_G };
 
 State currentState = NON_ENREGISTRE;
-unsigned long derniereRelecture = 0;
 unsigned long dernierAppui = 0;
 String badgeCourant = "";
 
-// copie le code du coffre (string "2705") dans savedCode
-void chargerSavedCode() {
+bool isCodeCorrect() {
+  if (coffreCode.length() != 4) return false;
   for (int i = 0; i < 4; i++) {
-    savedCode[i] = coffreCode[i] - '0';
+    if (code[i] != coffreCode[i] - '0') return false;
   }
+  return true;
 }
 
 void enterState(State state) {
@@ -30,7 +29,6 @@ void enterState(State state) {
       setDels(true, false, false);
       unlockServo();
       display.setSegments(TIRETS);
-      derniereRelecture = 0;
       break;
 
     case OUVERT:
@@ -78,13 +76,7 @@ void changeState(State newState) {
 void updateStateMachine() {
   switch (currentState) {
     case NON_ENREGISTRE:
-      if (derniereRelecture == 0 || millis() - derniereRelecture >= DELAI_RELECTURE) {
-        derniereRelecture = millis();
-        if (chargerCoffre()) {
-          chargerSavedCode();
-          changeState(OUVERT);
-        }
-      }
+      if (isSafeLoaded) changeState(OUVERT);
       break;
 
     case OUVERT:
@@ -131,7 +123,7 @@ void updateStateMachine() {
 
       if (enterCode()) {
         display.clear();
-        if (sameCode(code, savedCode)) {
+        if (isCodeCorrect()) {
           changeState(OUVERT);
           logEvent("OUVERTURE", badgeCourant.c_str());
         } else {
@@ -147,4 +139,8 @@ void updateStateMachine() {
       if (!isFlashing()) changeState(FERME);
       break;
   }
+}
+
+bool isClosed() {
+  return currentState != NON_ENREGISTRE && currentState != OUVERT;
 }

@@ -14,6 +14,7 @@
 #include "gestionFirestore.h"
 #include "gestionDel.h"
 #include "stateMachine.h"
+#include "gestionSurveillance.h"
 
 // sans cette ligne, l'ESP32 plante a cause de Firebase
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
@@ -102,4 +103,5 @@ void loop() {
   wasBPressedInLoop = isBPressed;
 
   updateStateMachine();
+  updateMonitoring();
 }

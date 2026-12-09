@@ -10,6 +10,7 @@ enum BadgeStatut {
 extern String coffreCode;
 extern float tempMin;
 extern float tempMax;
+extern bool isSafeLoaded;
 
 void setupFirestore();
 bool chargerCoffre();

@@ -16,3 +16,4 @@ extern bool isBJustPressed;
 void startStateMachine();
 void changeState(State newState);
 void updateStateMachine();
+bool isClosed();

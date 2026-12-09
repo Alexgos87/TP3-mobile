@@ -12,6 +12,7 @@ FirebaseData fbdo;
 String coffreCode = "";
 float tempMin = 0;
 float tempMax = 100;
+bool isSafeLoaded = false;
 
 void setupFirestore() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -70,7 +71,9 @@ bool chargerCoffre() {
   tempMin = lireNombre(json, "tempMin", tempMin);
   tempMax = lireNombre(json, "tempMax", tempMax);
 
-  Serial.printf("Coffre charge : code=%s min=%.1f max=%.1f\n", coffreCode.c_str(), tempMin, tempMax);
+  isSafeLoaded = true;
+  // never print the code (requirement 4.9)
+  Serial.printf("Safe loaded: min=%.1f max=%.1f\n", tempMin, tempMax);
   return true;
 }
 
