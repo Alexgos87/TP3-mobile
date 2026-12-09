@@ -146,3 +146,7 @@ void updateStateMachine() {
 bool isClosed() {
   return currentState != NON_ENREGISTRE && currentState != OUVERT;
 }
+
+bool isEnteringCode() {
+  return currentState == SAISIE_CODE;
+}

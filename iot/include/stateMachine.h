@@ -17,3 +17,4 @@ void startStateMachine();
 void changeState(State newState);
 void updateStateMachine();
 bool isClosed();
+bool isEnteringCode();

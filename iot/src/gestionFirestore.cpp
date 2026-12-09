@@ -177,15 +177,17 @@ void ajouterBadge(const String& uid) {
     return;
   }
 
-  FirebaseJson vide;
-  FirebaseJson content;
-  content.set("fields/nom/stringValue", "");
-  content.set("fields/actif/booleanValue", false);
-  content.set("fields/coffres/arrayValue", vide);
+  // aide de Claude : JSON ecrit a la main, car FirebaseJson n'envoyait rien pour le tableau vide
+  // (Firestore recevait "coffres": {} et repondait "Cannot convert firestore.v1.Value with type unset")
+  String content = "{\"fields\":{"
+                   "\"nom\":{\"stringValue\":\"\"},"
+                   "\"actif\":{\"booleanValue\":false},"
+                   "\"coffres\":{\"arrayValue\":{\"values\":[]}}"
+                   "}}";
 
   String documentPath = "badges/" + uid;
 
-  if (Firebase.Firestore.createDocument(&fbdo, PROJECT_ID, "", documentPath.c_str(), content.raw())) {
+  if (Firebase.Firestore.createDocument(&fbdo, PROJECT_ID, "", documentPath.c_str(), content.c_str())) {
     Serial.println("Badge ajoute : " + documentPath);
   } else {
     Serial.println("Firestore error: " + fbdo.errorReason());

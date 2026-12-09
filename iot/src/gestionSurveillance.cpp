@@ -52,6 +52,10 @@ void updateMonitoring() {
   updateLeds();
   checkMotion();
 
+  // aide de Claude : chargerCoffre() bloque la loop pendant la requete Firestore.
+  // On attend la fin de la saisie du code pour ne pas manquer les appuis sur les boutons.
+  if (isEnteringCode()) return;
+
   if (lastMonitoring != 0 && millis() - lastMonitoring < MONITORING_INTERVAL) return;
   lastMonitoring = millis();
 
