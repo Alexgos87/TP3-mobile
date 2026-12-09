@@ -1,4 +1,4 @@
-import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, orderBy, query, QueryConstraint, where } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
 import { Evenement } from "@/types/evenement";
 
@@ -19,9 +19,23 @@ export const estOuvert = async (coffreId: string): Promise<boolean> => {
   return snapshot.docs[0].data().type === "OUVERTURE";
 };
 
-export const getEvenements = async (nombre: number): Promise<Evenement[]> => {
+export const getEvenements = async (nombre: number, coffreId: string, type: string): Promise<Evenement[]> => {
+  // where  https://firebase.google.com/docs/firestore/query-data/queries?hl=fr
+  //  vient de claude et aller voir la docQueryConstraint 
+  //  https://firebase.google.com/docs/reference/js/firestore_.queryconstraint
+  const filtres: QueryConstraint[] = [];
+  if (coffreId !== "") {
+    filtres.push(where("coffre", "==", coffreId));
+  }
+  if (type !== "") {
+    filtres.push(where("type", "==", type));
+  }
+
+  // claude a fait le flitres 
   // orderBy desc + limit  https://firebase.google.com/docs/firestore/query-data/order-limit-data?hl=fr
-  const q = query(collection(db, "evenements"), orderBy("horodatage", "desc"), limit(nombre));
+  // ...filtres (syntaxe de décomposition)  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/Spread_syntax
+  // where + orderBy = index composite (lien dans l'erreur)  https://firebase.google.com/docs/firestore/query-data/indexing?hl=fr
+  const q = query(collection(db, "evenements"), ...filtres, orderBy("horodatage", "desc"), limit(nombre));
   const snapshot = await getDocs(q);
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Evenement);
 };

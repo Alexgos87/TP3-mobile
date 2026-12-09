@@ -5,6 +5,8 @@ import { getEvenements } from "@/api/evenementApi";
 import { getCoffres } from "@/api/coffreApi";
 import { getBadges } from "@/api/badgeApi";
 import EvenementRow from "@/components/EvenementRow";
+import FiltreChips from "@/components/FiltreChips"; 
+import { INFOS_EVENEMENTS } from "@/constants/evenements"; 
 import { Evenement } from "@/types/evenement";
 
 export default function Journal() {
@@ -14,13 +16,19 @@ export default function Journal() {
   const [nomsBadges, setNomsBadges] = useState<Record<string, string>>({});
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [erreur, setErreur] = useState<string>("");
+  const [filtreCoffre, setFiltreCoffre] = useState<string>("");
+  const [filtreType, setFiltreType] = useState<string>("");
 
   // reutiliser les code d'index 
   const charger = async () => {
     setRefreshing(true);
     try {
       // Promise.all  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
-      const [evts, coffres, badges] = await Promise.all([getEvenements(50), getCoffres(), getBadges()]);
+      const [evts, coffres, badges] = await Promise.all([
+        getEvenements(50, filtreCoffre, filtreType), 
+        getCoffres(),
+        getBadges(),
+      ]);
 
       const coffresParId: Record<string, string> = {};
       coffres.forEach((c) => (coffresParId[c.id] = c.nom));
@@ -43,8 +51,19 @@ export default function Journal() {
   useFocusEffect(
     useCallback(() => {
       charger();
-    }, [])
+    }, [filtreCoffre, filtreType]) 
   );
+
+  // demander a claude pour tranformer les objet
+  // Object.entries  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Object/entries
+  const optionsCoffres = [
+    { valeur: "", libelle: "Tous" },
+    ...Object.entries(nomsCoffres).map(([id, nom]) => ({ valeur: id, libelle: nom })),
+  ];
+  const optionsTypes = [
+    { valeur: "", libelle: "Tous" },
+    ...Object.entries(INFOS_EVENEMENTS).map(([type, info]) => ({ valeur: type, libelle: info.icone + " " + info.libelle })),
+  ];
 
   return (
     // FlatList  https://reactnative.dev/docs/flatlist
@@ -61,7 +80,14 @@ export default function Journal() {
       )}
       // RefreshControl  https://reactnative.dev/docs/refreshcontrol
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={charger} />}
-      ListHeaderComponent={erreur !== "" ? <Text style={styles.erreur}>{erreur}</Text> : undefined}
+      // autocompleton 
+      ListHeaderComponent={
+        <>
+          <FiltreChips titre="Coffre" options={optionsCoffres} selection={filtreCoffre} onChange={setFiltreCoffre} />
+          <FiltreChips titre="Type" options={optionsTypes} selection={filtreType} onChange={setFiltreType} />
+          {erreur !== "" && <Text style={styles.erreur}>{erreur}</Text>}
+        </>
+      }
       // ca accepte pas le nul
       ListEmptyComponent={!refreshing ? <Text style={styles.vide}>Aucun événement.</Text> : undefined}
       contentContainerStyle={styles.contenu}
