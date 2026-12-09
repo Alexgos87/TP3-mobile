@@ -1,6 +1,7 @@
 import { collection, getDocs, limit, orderBy, query, QueryConstraint, where } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
 import { Evenement } from "@/types/evenement";
+import { BadgeInconnu } from "@/types/badge";
 
 // demander a claude de me faire le code pour si ouvert
 export const estOuvert = async (coffreId: string): Promise<boolean> => {
@@ -38,4 +39,22 @@ export const getEvenements = async (nombre: number, coffreId: string, type: stri
   const q = query(collection(db, "evenements"), ...filtres, orderBy("horodatage", "desc"), limit(nombre));
   const snapshot = await getDocs(q);
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Evenement);
+};
+
+// aide de claude pour enlever les doublons
+export const getBadgesInconnus = async (): Promise<BadgeInconnu[]> => {
+  const evenements = await getEvenements(200, "", "BADGE_INCONNU");
+
+
+  // fait par claude je savais pas trop
+  const parUid: Record<string, BadgeInconnu> = {};
+  for (let i = 0; i < evenements.length; i++) {
+    const e = evenements[i];
+    if (e.badge && parUid[e.badge] === undefined) {
+      parUid[e.badge] = { uid: e.badge, derniereTentative: e.horodatage };
+    }
+  }
+
+  // Object.values   https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Object/values
+  return Object.values(parUid);
 };

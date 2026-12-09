@@ -69,3 +69,12 @@ export const modifierCoffre = async (
     return { success: false, error: "Impossible de modifier le coffre. Vérifie ta connexion." };
   }
 };
+
+export const getNomsCoffres = async (): Promise<Record<string, string>> => {
+  const coffres = await getCoffres();
+  const noms: Record<string, string> = {};
+  for (let i = 0; i < coffres.length; i++) {
+    noms[coffres[i].id] = coffres[i].nom;
+  }
+  return noms;
+};
