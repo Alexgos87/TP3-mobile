@@ -23,16 +23,16 @@ export default function Coffres() {
     setRefreshing(true);
     try {
       const coffres = await getCoffres();
-      // Promise.all  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
-      const resultats = await Promise.all(
-        coffres.map(async (coffre) => {
-          const [ouvert, mesures] = await Promise.all([
-            estOuvert(coffre.id),
-            getDernieresMesures(coffre.id, 1),
-          ]);
-          return { coffre, ouvert, derniereMesure: mesures.length > 0 ? mesures[0] : null };
-        })
-      );
+
+      // push  https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/push
+      const resultats: CoffreAvecEtat[] = [];
+      for (let i = 0; i < coffres.length; i++) {
+        const coffre = coffres[i];
+        const ouvert = await estOuvert(coffre.id);
+        const mesures = await getDernieresMesures(coffre.id, 1);
+        resultats.push({ coffre, ouvert, derniereMesure: mesures.length > 0 ? mesures[0] : null });
+      }
+
       setItems(resultats);
       setErreur("");
     } catch (e) {
@@ -57,7 +57,6 @@ export default function Coffres() {
       style={styles.liste}
       data={items}
       keyExtractor={(item) => item.coffre.id}
-      // toucher une carte ouvre la page de détails du coffre
       // router.push avec un paramètre  https://docs.expo.dev/router/navigating-pages/#hrefs-with-dynamic-segments
       renderItem={({ item }) => (
         <CoffreCard
